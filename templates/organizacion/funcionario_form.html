@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p>Los campos con <span class="text-sgr">*</span> son obligatorios. El RUN se valida con su dígito verificador.</p>
+    </div>
+</div>
+<form method="post" enctype="multipart/form-data" novalidate class="card card-sgr p-4">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+    <div class="row">
+        <div class="col-lg-9">
+            <!-- Inicio datos personales -->
+            <div class="row">
+                <div class="col-md-4">{% include '_campo.html' with campo=form.run %}</div>
+                <div class="col-md-4">{% include '_campo.html' with campo=form.nombre %}</div>
+                <div class="col-md-4">{% include '_campo.html' with campo=form.paterno %}</div>
+                <div class="col-md-4">{% include '_campo.html' with campo=form.materno %}</div>
+                <div class="col-md-4">{% include '_campo.html' with campo=form.sexo %}</div>
+                <div class="col-md-4">{% include '_campo.html' with campo=form.fecha_ingreso %}</div>
+                <div class="col-md-6">{% include '_campo.html' with campo=form.email %}</div>
+                <div class="col-md-6">{% include '_campo.html' with campo=form.telefono %}</div>
+                <div class="col-md-5">{% include '_campo.html' with campo=form.cargo %}</div>
+                <div class="col-md-5">{% include '_campo.html' with campo=form.delegacion %}</div>
+                <div class="col-md-2">{% include '_campo.html' with campo=form.activo %}</div>
+            </div>
+            <!-- Fin datos personales -->
+        </div>
+        <div class="col-lg-3">
+            <!-- Inicio foto -->
+            <label class="form-label fw-semibold" for="id_foto">Fotografía</label>
+            <div>
+                <img src="{% if funcionario and funcionario.foto %}{{ funcionario.foto.url }}{% else %}{% static 'images/usuario.png' %}{% endif %}"
+                     class="img-thumbnail foto-preview" id="foto-preview" alt="Foto del funcionario">
+            </div>
+            <div class="mt-2">{{ form.foto }}</div>
+            <div class="form-text">JPG o PNG, máximo 2 MB.</div>
+            {% for error in form.foto.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            <!-- Fin foto -->
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+        <a href="{% url 'funcionarios' %}" class="btn btn-secondary">Volver al listado</a>
+        <button class="btn {% if funcionario %}btn-warning{% else %}btn-primary{% endif %}" type="submit">
+            <i class="bi bi-save"></i> {% if funcionario %}Modificar Funcionario{% else %}Guardar Funcionario{% endif %}
+        </button>
+    </div>
+</form>
+{% endblock %}
+{% block js %}
+<script>
+    // Vista previa de la foto antes de subirla
+    document.getElementById('id_foto').addEventListener('change', function (e) {
+        const archivo = e.target.files[0];
+        if (archivo) document.getElementById('foto-preview').src = URL.createObjectURL(archivo);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block titulo %}Cargos{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-briefcase text-sgr"></i> Mantenedor de Cargos</h1>
+        <p>Cargos que pueden tener los funcionarios municipales.</p>
+    </div>
+    {% if perms.organizacionApp.add_cargo %}
+    <a href="{% url 'cargo_add' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Agregar Cargo</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card card-sgr p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label small mb-1" for="q">Buscar</label>
+            <input type="search" name="q" id="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Nombre o descripción">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-sm btn-dark flex-fill"><i class="bi bi-search"></i> Buscar</button>
+            <a href="{% url 'cargos' %}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="card card-sgr">
+    <div class="table-responsive">
+        <table class="table table-hover table-sgr mb-0">
+            <thead><tr><th>#</th><th>Nombre</th><th>Descripción</th><th>Funcionarios</th><th>Creado</th><th>Acciones</th></tr></thead>
+            <tbody>
+                {% for cargo in cargos %}
+                <tr>
+                    <td>{{ forloop.counter0|add:cargos.start_index }}</td>
+                    <td class="fw-semibold">{{ cargo.nombre }}</td>
+                    <td>{{ cargo.descripcion|default:'-' }}</td>
+                    <td>{{ cargo.n_funcionarios }}</td>
+                    <td class="small text-muted">{{ cargo.creado|date:'d-m-Y' }}</td>
+                    <td class="acciones">
+                        {% if perms.organizacionApp.change_cargo %}<a href="{% url 'modificar_cargo' cargo.id %}" class="text-warning" title="Modificar"><i class="bi bi-pencil-square"></i></a>{% endif %}
+                        {% if perms.organizacionApp.delete_cargo %}<a href="{% url 'eliminar_cargo' cargo.id %}" class="text-danger" title="Eliminar"><i class="bi bi-trash-fill"></i></a>{% endif %}
+                        {% if not perms.organizacionApp.change_cargo and not perms.organizacionApp.delete_cargo %}<span class="text-muted small">Solo lectura</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No se encontraron cargos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include '_paginacion.html' with pagina=cargos %}
+{% endblock %}

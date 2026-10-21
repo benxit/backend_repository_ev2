@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p>Los campos con <span class="text-sgr">*</span> son obligatorios.</p>
+    </div>
+</div>
+<form method="post" novalidate class="card card-sgr p-4">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+    <div class="row">
+        {% for campo in form %}
+        <div class="{% if campo.field.widget.input_type == 'checkbox' %}col-md-3{% else %}col-md-6{% endif %}">
+            {% include '_campo.html' with campo=campo %}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="d-flex gap-2 mt-2">
+        <a href="{% url volver %}" class="btn btn-secondary">Volver al listado</a>
+        <button type="submit" class="btn {% if objeto %}btn-warning{% else %}btn-primary{% endif %}">
+            <i class="bi bi-save"></i> {% if objeto %}Guardar cambios{% else %}Guardar{% endif %}
+        </button>
+    </div>
+</form>
+{% endblock %}

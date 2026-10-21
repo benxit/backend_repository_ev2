@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block titulo %}Delegaciones{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-geo-alt text-sgr"></i> Mantenedor de Delegaciones</h1>
+        <p>Unidades territoriales de la Municipalidad de La Serena.</p>
+    </div>
+    {% if perms.organizacionApp.add_delegacion %}
+    <a href="{% url 'delegacion_add' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Agregar Delegación</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card card-sgr p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small mb-1" for="q">Buscar</label>
+            <input type="search" name="q" id="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Nombre o dirección">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="sector">Sector</label>
+            <select name="sector" id="sector" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for valor, texto in sectores %}<option value="{{ valor }}" {% if valor == sector %}selected{% endif %}>{{ texto }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-sm btn-dark flex-fill"><i class="bi bi-search"></i> Buscar</button>
+            <a href="{% url 'delegaciones' %}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="card card-sgr">
+    <div class="table-responsive">
+        <table class="table table-hover table-sgr mb-0">
+            <thead><tr><th>#</th><th>Nombre</th><th>Sector</th><th>Dirección</th><th>Teléfono</th><th>Funcionarios</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+                {% for d in delegaciones %}
+                <tr>
+                    <td>{{ forloop.counter0|add:delegaciones.start_index }}</td>
+                    <td class="fw-semibold">{{ d.nombre }}</td>
+                    <td>{{ d.get_sector_display }}</td>
+                    <td>{{ d.direccion|default:'-' }}</td>
+                    <td>{{ d.telefono|default:'-' }}</td>
+                    <td>{{ d.n_funcionarios }}</td>
+                    <td>{% if d.activa %}<span class="badge text-bg-success">Activa</span>{% else %}<span class="badge text-bg-secondary">Inactiva</span>{% endif %}</td>
+                    <td class="acciones">
+                        {% if perms.organizacionApp.change_delegacion %}<a href="{% url 'modificar_delegacion' d.id %}" class="text-warning" title="Modificar"><i class="bi bi-pencil-square"></i></a>{% endif %}
+                        {% if perms.organizacionApp.delete_delegacion %}<a href="{% url 'eliminar_delegacion' d.id %}" class="text-danger" title="Eliminar"><i class="bi bi-trash-fill"></i></a>{% endif %}
+                        {% if not perms.organizacionApp.change_delegacion and not perms.organizacionApp.delete_delegacion %}<span class="text-muted small">Solo lectura</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No se encontraron delegaciones.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include '_paginacion.html' with pagina=delegaciones %}
+{% endblock %}
