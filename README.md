@@ -83,7 +83,7 @@ Para probar la recuperación de contraseña con un correo real, entra como `admi
 
 ## Despliegue en AWS EC2
 
-Ver [`docs/DESPLIEGUE_EC2.md`](docs/DESPLIEGUE_EC2.md). **Importante:** en EC2 la base de datos debe ser un MySQL
+Ver [`docs/DESPLIEGUE_AMAZON_LINUX.md`](docs/DESPLIEGUE_AMAZON_LINUX.md) (Amazon Linux 2023, el usado en el proyecto) o [`docs/DESPLIEGUE_EC2.md`](docs/DESPLIEGUE_EC2.md) (Ubuntu). **Importante:** en EC2 la base de datos debe ser un MySQL
 instalado en la misma EC2 (phpMyAdmin/WAMP de tu PC no es accesible desde la nube).
 
 ## Estructura
