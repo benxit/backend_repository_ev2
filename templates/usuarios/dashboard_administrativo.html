@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block titulo %}Panel Administrativo{% endblock %}
+{% block principal %}
+<section class="dashboard-welcome">
+    <span class="welcome-eyebrow">Panel Administrativo</span>
+    <h1>Hola, {{ request.user.first_name|default:request.user.username }}</h1>
+    <p>Registras las atenciones a los vecinos y consultas su avance. Los cambios de estado y la administración los realizan Supervisión y Administración.</p>
+    <span class="role-badge"><i class="bi bi-person-badge"></i> {{ rol }}</span>
+</section>
+
+<div class="section-heading"><h2>Mis atenciones</h2><p>Solo las atenciones que tú registraste.</p></div>
+{% include 'usuarios/_resumen.html' %}
+
+<div class="section-heading"><h2>Mis funcionalidades</h2><p>Acceso únicamente a lo asignado a tu perfil.</p></div>
+<div class="row g-3">
+    {% url 'atencion_add' as u %}{% include 'usuarios/_accion.html' with url=u icono='plus-circle' titulo='Registrar atención' texto='Ingresar la solicitud de un vecino.' %}
+    {% url 'atenciones' as u %}{% include 'usuarios/_accion.html' with url=u icono='card-list' titulo='Mis atenciones' texto='Buscar y revisar el estado de lo que registraste.' %}
+    {% url 'funcionarios' as u %}{% include 'usuarios/_accion.html' with url=u icono='people' titulo='Directorio de funcionarios' texto='Consulta (solo lectura).' %}
+    {% url 'servicios' as u %}{% include 'usuarios/_accion.html' with url=u icono='list-check' titulo='Catálogo de servicios' texto='Servicios y plazos (solo lectura).' %}
+</div>
+
+<div class="alert alert-light border mt-4 small mb-0">
+    <i class="bi bi-lock"></i> Operaciones críticas restringidas para tu perfil: eliminar registros, cambiar estados de atenciones,
+    administrar usuarios y modificar mantenedores.
+</div>
+
+<div class="card card-sgr mt-4">
+    <div class="card-body">
+        <h3 class="h6 fw-bold mb-3">Mis últimas atenciones</h3>
+        {% include 'atencion/_tabla_corta.html' with lista=recientes vacio='Aún no registras atenciones.' %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block titulo %}Panel Supervisor{% endblock %}
+{% block principal %}
+<section class="dashboard-welcome">
+    <span class="welcome-eyebrow">Panel de Supervisión</span>
+    <h1>Hola, {{ request.user.first_name|default:request.user.username }}</h1>
+    <p>Supervisas la operación: das seguimiento a todas las atenciones y mantienes funcionarios y servicios. No administras usuarios ni eliminas registros.</p>
+    <span class="role-badge"><i class="bi bi-eye"></i> {{ rol }}</span>
+</section>
+
+<div class="section-heading"><h2>Información operacional</h2><p>Estado de las atenciones de todas las delegaciones.</p></div>
+{% include 'usuarios/_resumen.html' %}
+
+<div class="section-heading"><h2>Accesos autorizados</h2><p>Mantenedores y transacciones de tu perfil.</p></div>
+<div class="row g-3">
+    {% url 'atenciones' as u %}{% include 'usuarios/_accion.html' with url=u icono='card-checklist' titulo='Seguimiento de atenciones' texto='Cambiar estados y registrar observaciones.' %}
+    {% url 'atencion_add' as u %}{% include 'usuarios/_accion.html' with url=u icono='plus-circle' titulo='Registrar atención' texto='Ingresar una nueva solicitud vecinal.' %}
+    {% url 'funcionarios' as u %}{% include 'usuarios/_accion.html' with url=u icono='people' titulo='Funcionarios' texto='Crear y modificar funcionarios (sin eliminar).' %}
+    {% url 'servicios' as u %}{% include 'usuarios/_accion.html' with url=u icono='list-check' titulo='Servicios' texto='Crear y modificar servicios y plazos.' %}
+    {% url 'delegaciones' as u %}{% include 'usuarios/_accion.html' with url=u icono='geo-alt' titulo='Delegaciones' texto='Consulta de delegaciones (solo lectura).' %}
+    {% url 'cargos' as u %}{% include 'usuarios/_accion.html' with url=u icono='briefcase' titulo='Cargos' texto='Consulta de cargos (solo lectura).' %}
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-lg-6">
+        <div class="card card-sgr h-100">
+            <div class="card-body">
+                <h3 class="h6 fw-bold mb-3 text-danger"><i class="bi bi-exclamation-triangle"></i> Atenciones vencidas</h3>
+                {% include 'atencion/_tabla_corta.html' with lista=vencidas vacio='No hay atenciones vencidas. ¡Bien!' %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card card-sgr h-100">
+            <div class="card-body">
+                <h3 class="h6 fw-bold mb-3 text-warning-emphasis"><i class="bi bi-clock-history"></i> Vencen en los próximos 3 días</h3>
+                {% include 'atencion/_tabla_corta.html' with lista=por_vencer vacio='Nada por vencer.' %}
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card card-sgr">
+            <div class="card-body">
+                <h3 class="h6 fw-bold mb-3">Atenciones abiertas por servicio</h3>
+                {% for s in por_servicio %}
+                <div class="d-flex justify-content-between small"><span>{{ s }}</span><span class="fw-semibold">{{ s.n }}</span></div>
+                <div class="progress mb-2" style="height:6px"><div class="progress-bar bg-danger" style="width:{% widthratio s.n resumen.total 100 %}%"></div></div>
+                {% empty %}<p class="text-muted small mb-0">No hay atenciones abiertas.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

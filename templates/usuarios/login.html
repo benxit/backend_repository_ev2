@@ -1,0 +1,41 @@
+{% extends 'auth_base.html' %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<h1 class="mb-1">Iniciar sesión</h1>
+<p class="text-muted mb-4">Ingresa con tu usuario y contraseña.</p>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+    {% endif %}
+    <div class="mb-3">
+        <label class="form-label fw-semibold" for="{{ form.username.id_for_label }}">Usuario</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            {{ form.username }}
+        </div>
+    </div>
+    <div class="mb-2">
+        <label class="form-label fw-semibold" for="{{ form.password.id_for_label }}">Contraseña</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            {{ form.password }}
+            <button class="btn btn-outline-secondary" type="button" id="verPass" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+        </div>
+    </div>
+    <div class="text-end mb-4">
+        <a href="{% url 'password_reset' %}" class="small">¿Olvidaste tu contraseña?</a>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-right"></i> Ingresar</button>
+</form>
+<script>
+    // Mostrar/ocultar la contraseña
+    document.getElementById('verPass').addEventListener('click', function () {
+        const campo = document.getElementById('{{ form.password.id_for_label }}');
+        const ver = campo.type === 'password';
+        campo.type = ver ? 'text' : 'password';
+        this.innerHTML = ver ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+</script>
+{% endblock %}

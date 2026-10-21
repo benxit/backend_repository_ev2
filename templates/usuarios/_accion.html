@@ -1,0 +1,11 @@
+{# Tarjeta de acceso del dashboard. Uso: {% url 'x' as u %}{% include 'usuarios/_accion.html' with url=u icono='people' titulo='...' texto='...' %} #}
+<div class="col-sm-6 col-lg-4">
+    <a href="{{ url }}" class="action-card">
+        <span class="action-icon"><i class="bi bi-{{ icono }}"></i></span>
+        <span class="action-copy">
+            <strong>{{ titulo }}</strong>
+            <span>{{ texto }}</span>
+        </span>
+        <i class="bi bi-arrow-right action-arrow"></i>
+    </a>
+</div>

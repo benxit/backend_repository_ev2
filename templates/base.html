@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}SGR{% endblock %} · Municipalidad de La Serena</title>
+    <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/sgr.css' %}">
+</head>
+<body>
+    <!-- Inicio del menú: cada opción aparece solo si el perfil tiene el permiso (perms) -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-sgr">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'dashboard' %}">
+                <span class="brand-icon"><i class="bi bi-buildings"></i></span> SGR La Serena
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Inicio
+                        </a>
+                    </li>
+                    {% if perms.organizacionApp.view_delegacion or perms.organizacionApp.view_cargo or perms.organizacionApp.view_servicio or perms.organizacionApp.view_funcionario %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-database-gear"></i> Mantenedores
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% if perms.organizacionApp.view_delegacion %}<li><a class="dropdown-item" href="{% url 'delegaciones' %}"><i class="bi bi-geo-alt"></i> Delegaciones</a></li>{% endif %}
+                            {% if perms.organizacionApp.view_cargo %}<li><a class="dropdown-item" href="{% url 'cargos' %}"><i class="bi bi-briefcase"></i> Cargos</a></li>{% endif %}
+                            {% if perms.organizacionApp.view_servicio %}<li><a class="dropdown-item" href="{% url 'servicios' %}"><i class="bi bi-list-check"></i> Servicios</a></li>{% endif %}
+                            {% if perms.organizacionApp.view_funcionario %}<li><a class="dropdown-item" href="{% url 'funcionarios' %}"><i class="bi bi-people"></i> Funcionarios</a></li>{% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    {% if perms.atencionApp.view_atencion %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-chat-square-text"></i> Atenciones
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% if perms.atencionApp.add_atencion %}<li><a class="dropdown-item" href="{% url 'atencion_add' %}"><i class="bi bi-plus-circle"></i> Registrar atención</a></li>{% endif %}
+                            <li><a class="dropdown-item" href="{% url 'atenciones' %}"><i class="bi bi-card-list"></i> {% if perms.atencionApp.ver_todas_atencion %}Todas las atenciones{% else %}Mis atenciones{% endif %}</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    {% if es_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'usuario' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'usuarios' %}"><i class="bi bi-person-gear"></i> Usuarios</a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i> {{ request.user.get_full_name|default:request.user.username }}
+                            <span class="role-pill ms-1">{{ rol }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'cambiar_password' %}"><i class="bi bi-key"></i> Cambiar contraseña</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <!-- El cierre de sesión se hace por POST (protegido con CSRF) -->
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- Fin del menú -->
+
+    <main class="container">
+        <!-- Mensajes del sistema (éxito, error, avisos) -->
+        {% if messages %}
+        <div class="mt-3">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Inicio del principal -->
+        {% block principal %}{% endblock %}
+        <!-- Fin del principal -->
+    </main>
+
+    <footer class="footer-sgr">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>Sistema de Gestión de Resultados · Ilustre Municipalidad de La Serena</span>
+            <span>Programación Back End · Primavera 2026</span>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    {% block js %}{% endblock %}
+</body>
+</html>

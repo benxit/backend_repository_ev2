@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p>Los campos con <span class="text-sgr">*</span> son obligatorios. El correo se usa para recuperar la contraseña.</p>
+    </div>
+</div>
+<form method="post" novalidate class="card card-sgr p-4">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+    <div class="row">
+        <div class="col-md-4">{% include '_campo.html' with campo=form.username %}</div>
+        <div class="col-md-4">{% include '_campo.html' with campo=form.first_name %}</div>
+        <div class="col-md-4">{% include '_campo.html' with campo=form.last_name %}</div>
+        <div class="col-md-6">{% include '_campo.html' with campo=form.email %}</div>
+        <div class="col-md-4">{% include '_campo.html' with campo=form.perfil %}</div>
+        <div class="col-md-2">{% include '_campo.html' with campo=form.is_active %}</div>
+        <div class="col-md-6">{% include '_campo.html' with campo=form.password1 %}</div>
+        <div class="col-md-6">{% include '_campo.html' with campo=form.password2 %}</div>
+    </div>
+    <div class="alert alert-light border small">
+        <strong>Perfiles:</strong> <b>Administrador</b> = acceso total ·
+        <b>Supervisor</b> = funcionarios, servicios y seguimiento de atenciones (sin eliminar) ·
+        <b>Administrativo</b> = registra y consulta sus atenciones.
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'usuarios' %}" class="btn btn-secondary">Volver al listado</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar Usuario</button>
+    </div>
+</form>
+{% endblock %}

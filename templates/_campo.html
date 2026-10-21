@@ -1,0 +1,14 @@
+{# Dibuja un campo del formulario con su etiqueta, ayuda y errores. Uso: {% include '_campo.html' with campo=form.nombre %} #}
+<div class="mb-3">
+    {% if campo.field.widget.input_type == 'checkbox' %}
+    <div class="form-check form-switch mt-4">
+        {{ campo }}
+        <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    </div>
+    {% else %}
+    <label class="form-label fw-semibold" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="text-sgr">*</span>{% endif %}</label>
+    {{ campo }}
+    {% endif %}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text|safe }}</div>{% endif %}
+    {% for error in campo.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>{% endfor %}
+</div>

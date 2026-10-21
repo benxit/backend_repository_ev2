@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Iniciar sesión{% endblock %} · SGR La Serena</title>
+    <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'css/sgr.css' %}">
+</head>
+<body>
+    <div class="auth-wrap">
+        <div class="auth-foto">
+            <div class="texto">
+                <p class="welcome-eyebrow mb-2">Ilustre Municipalidad de</p>
+                <h2>La Serena</h2>
+                <p class="mt-2 mb-0" style="max-width:30rem;opacity:.9">Sistema de Gestión de Resultados: atenciones ciudadanas, funcionarios y servicios de las delegaciones municipales.</p>
+            </div>
+        </div>
+        <div class="auth-panel">
+            <div class="auth-card">
+                <div class="d-flex align-items-center gap-2 mb-4 text-sgr fw-bold">
+                    <span class="brand-icon text-white" style="background:var(--sgr-rojo)"><i class="bi bi-buildings"></i></span> SGR La Serena
+                </div>
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} py-2">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                {% block contenido %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

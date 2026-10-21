@@ -1,0 +1,9 @@
+{# Indicadores de atenciones (se usa en los 3 dashboards con distinto alcance) #}
+<div class="row g-3">
+    <div class="col-6 col-md-4 col-xl-2"><div class="stat"><div class="label">Total</div><div class="valor">{{ resumen.total }}</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="stat"><div class="label">Ingresadas</div><div class="valor">{{ resumen.ingresadas }}</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="stat"><div class="label">En proceso</div><div class="valor">{{ resumen.en_proceso }}</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="stat"><div class="label">Resueltas</div><div class="valor text-success">{{ resumen.resueltas }}</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="stat {% if resumen.vencidas %}alerta{% endif %}"><div class="label">Vencidas</div><div class="valor">{{ resumen.vencidas }}</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="stat"><div class="label">Registradas hoy</div><div class="valor">{{ resumen.hoy }}</div></div></div>
+</div>

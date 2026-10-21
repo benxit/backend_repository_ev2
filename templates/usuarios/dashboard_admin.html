@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block titulo %}Panel Administrador{% endblock %}
+{% block principal %}
+<section class="dashboard-welcome">
+    <span class="welcome-eyebrow">Panel de Administración</span>
+    <h1>Hola, {{ request.user.first_name|default:request.user.username }}</h1>
+    <p>Tienes acceso total: todos los mantenedores, todas las atenciones de la comuna y la gestión de usuarios y perfiles.</p>
+    <span class="role-badge"><i class="bi bi-shield-check"></i> {{ rol }}</span>
+</section>
+
+<div class="section-heading"><h2>Visión global del sistema</h2><p>Atenciones ciudadanas de todas las delegaciones.</p></div>
+{% include 'usuarios/_resumen.html' %}
+
+<div class="row g-3 mt-1">
+    <div class="col-6 col-md"><div class="stat"><div class="label">Delegaciones</div><div class="valor">{{ totales.delegaciones }}</div></div></div>
+    <div class="col-6 col-md"><div class="stat"><div class="label">Cargos</div><div class="valor">{{ totales.cargos }}</div></div></div>
+    <div class="col-6 col-md"><div class="stat"><div class="label">Servicios</div><div class="valor">{{ totales.servicios }}</div></div></div>
+    <div class="col-6 col-md"><div class="stat"><div class="label">Funcionarios</div><div class="valor">{{ totales.funcionarios }}</div></div></div>
+    <div class="col-6 col-md"><div class="stat"><div class="label">Usuarios</div><div class="valor">{{ totales.usuarios }}</div></div></div>
+</div>
+
+<div class="section-heading"><h2>Mantenedores y transacciones</h2><p>Acceso a todas las funcionalidades.</p></div>
+<div class="row g-3">
+    {% url 'atencion_add' as u %}{% include 'usuarios/_accion.html' with url=u icono='plus-circle' titulo='Registrar atención' texto='Transacción: vecino, delegación, servicio y responsable.' %}
+    {% url 'atenciones' as u %}{% include 'usuarios/_accion.html' with url=u icono='card-list' titulo='Atenciones' texto='Seguimiento, cambio de estado y búsqueda.' %}
+    {% url 'usuarios' as u %}{% include 'usuarios/_accion.html' with url=u icono='person-gear' titulo='Usuarios y perfiles' texto='Crear usuarios y asignar su perfil.' %}
+    {% url 'delegaciones' as u %}{% include 'usuarios/_accion.html' with url=u icono='geo-alt' titulo='Delegaciones' texto='Unidades territoriales de la comuna.' %}
+    {% url 'cargos' as u %}{% include 'usuarios/_accion.html' with url=u icono='briefcase' titulo='Cargos' texto='Cargos de los funcionarios municipales.' %}
+    {% url 'servicios' as u %}{% include 'usuarios/_accion.html' with url=u icono='list-check' titulo='Servicios' texto='Catálogo de servicios y plazos de respuesta.' %}
+    {% url 'funcionarios' as u %}{% include 'usuarios/_accion.html' with url=u icono='people' titulo='Funcionarios' texto='Personal de cada delegación, con fotografía.' %}
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-lg-5">
+        <div class="card card-sgr h-100">
+            <div class="card-body">
+                <h3 class="h6 fw-bold mb-3">Usuarios por perfil</h3>
+                <ul class="list-group list-group-flush">
+                    {% for g in usuarios_por_perfil %}
+                    <li class="list-group-item d-flex justify-content-between px-0">{{ g.name }} <span class="badge bg-secondary rounded-pill">{{ g.n }}</span></li>
+                    {% endfor %}
+                </ul>
+                <h3 class="h6 fw-bold mt-4 mb-3">Atenciones por delegación</h3>
+                {% for d in por_delegacion %}
+                <div class="d-flex justify-content-between small"><span>{{ d.nombre }}</span><span class="fw-semibold">{{ d.n }}</span></div>
+                <div class="progress mb-2" style="height:6px"><div class="progress-bar bg-danger" style="width:{% if resumen.total %}{% widthratio d.n resumen.total 100 %}{% else %}0{% endif %}%"></div></div>
+                {% empty %}<p class="text-muted small">Sin delegaciones.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card card-sgr h-100">
+            <div class="card-body">
+                <h3 class="h6 fw-bold mb-3">Últimas atenciones</h3>
+                {% include 'atencion/_tabla_corta.html' with lista=recientes %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

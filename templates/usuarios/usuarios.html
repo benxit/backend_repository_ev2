@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block titulo %}Usuarios{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-person-gear text-sgr"></i> Gestión de Usuarios</h1>
+        <p>Crea usuarios y asígnales su perfil: Administrador, Supervisor o Administrativo.</p>
+    </div>
+    <a href="{% url 'usuario_add' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Agregar Usuario</a>
+</div>
+
+<form method="get" class="card card-sgr p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small mb-1" for="q">Buscar</label>
+            <input type="search" name="q" id="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Usuario, nombre o correo">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="perfil">Perfil</label>
+            <select name="perfil" id="perfil" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                {% for r in roles %}<option value="{{ r }}" {% if r == perfil %}selected{% endif %}>{{ r }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-sm btn-dark flex-fill"><i class="bi bi-search"></i> Buscar</button>
+            <a href="{% url 'usuarios' %}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="card card-sgr">
+    <div class="table-responsive">
+        <table class="table table-hover table-sgr mb-0">
+            <thead>
+                <tr><th>#</th><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Perfil</th><th>Estado</th><th>Último acceso</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>{{ forloop.counter0|add:usuarios.start_index }}</td>
+                    <td class="fw-semibold">{{ u.username }}{% if u == request.user %} <span class="badge text-bg-light">tú</span>{% endif %}</td>
+                    <td>{{ u.get_full_name|default:'-' }}</td>
+                    <td>{{ u.email|default:'-' }}</td>
+                    <td>{% for g in u.groups.all %}<span class="badge text-bg-danger">{{ g.name }}</span>{% empty %}{% if u.is_superuser %}<span class="badge text-bg-dark">Superusuario</span>{% else %}<span class="text-muted small">Sin perfil</span>{% endif %}{% endfor %}</td>
+                    <td>{% if u.is_active %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}</td>
+                    <td class="small text-muted">{{ u.last_login|date:'d-m-Y H:i'|default:'Nunca' }}</td>
+                    <td class="acciones">
+                        <a href="{% url 'modificar_usuario' u.id %}" class="text-warning" title="Modificar"><i class="bi bi-pencil-square"></i></a>
+                        {% if u != request.user %}<a href="{% url 'eliminar_usuario' u.id %}" class="text-danger" title="Eliminar"><i class="bi bi-trash-fill"></i></a>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No se encontraron usuarios.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include '_paginacion.html' with pagina=usuarios %}
+{% endblock %}

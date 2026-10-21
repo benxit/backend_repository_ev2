@@ -1,0 +1,176 @@
+/* SGR La Serena - estilos propios sobre Bootstrap 5 (basado en paneles.css del ejemplo) */
+:root {
+    --sgr-rojo: #b30d1e;
+    --sgr-rojo-oscuro: #7d0915;
+    --sgr-tinta: #1f1d24;
+    --sgr-gris: #6b6670;
+    --sgr-fondo: #f6f4f3;
+    --bs-primary: #b30d1e;
+    --bs-primary-rgb: 179, 13, 30;
+    --bs-link-color: #b30d1e;
+    --bs-link-hover-color: #7d0915;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--sgr-tinta);
+    background:
+        radial-gradient(ellipse at 10% 0%, rgba(179, 13, 30, .07), transparent 34rem),
+        var(--sgr-fondo);
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+main { flex: 1; }
+a { color: var(--sgr-rojo); }
+a:hover { color: var(--sgr-rojo-oscuro); }
+
+/* ---------- Botones en color institucional ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--sgr-rojo); --bs-btn-border-color: var(--sgr-rojo);
+    --bs-btn-hover-bg: var(--sgr-rojo-oscuro); --bs-btn-hover-border-color: var(--sgr-rojo-oscuro);
+    --bs-btn-active-bg: var(--sgr-rojo-oscuro); --bs-btn-active-border-color: var(--sgr-rojo-oscuro);
+    --bs-btn-disabled-bg: var(--sgr-rojo); --bs-btn-disabled-border-color: var(--sgr-rojo);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--sgr-rojo); --bs-btn-border-color: var(--sgr-rojo);
+    --bs-btn-hover-bg: var(--sgr-rojo); --bs-btn-hover-border-color: var(--sgr-rojo);
+    --bs-btn-active-bg: var(--sgr-rojo-oscuro);
+}
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: rgba(179, 13, 30, .55);
+    box-shadow: 0 0 0 .2rem rgba(179, 13, 30, .15);
+}
+.form-check-input:checked { background-color: var(--sgr-rojo); border-color: var(--sgr-rojo); }
+.text-sgr { color: var(--sgr-rojo) !important; }
+
+/* ---------- Barra de navegación ---------- */
+.navbar-sgr {
+    background: linear-gradient(90deg, var(--sgr-rojo-oscuro), var(--sgr-rojo));
+    box-shadow: 0 6px 18px rgba(125, 9, 21, .18);
+}
+.navbar-sgr .navbar-brand { font-weight: 700; letter-spacing: -.01em; }
+.navbar-sgr .nav-link { color: rgba(255, 255, 255, .82); font-weight: 500; }
+.navbar-sgr .nav-link:hover, .navbar-sgr .nav-link.active { color: #fff; }
+.brand-icon {
+    display: inline-grid; width: 2.1rem; height: 2.1rem; place-items: center;
+    border-radius: .6rem; background: rgba(255, 255, 255, .16); margin-right: .5rem;
+}
+.role-pill {
+    display: inline-block; padding: .15rem .55rem; border-radius: 999px;
+    background: rgba(255, 255, 255, .18); font-size: .75rem; font-weight: 600;
+}
+
+/* ---------- Encabezado de página y tarjetas ---------- */
+.page-head {
+    display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between;
+    margin: 1.75rem 0 1.25rem;
+}
+.page-head h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
+.page-head p { margin: .25rem 0 0; color: var(--sgr-gris); }
+.card-sgr {
+    border: 1px solid #ece6e4; border-radius: .9rem; background: #fff;
+    box-shadow: 0 8px 24px rgba(40, 20, 20, .045);
+}
+.table-sgr thead th {
+    background: #fbf7f6; color: var(--sgr-gris); font-size: .8rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid #f1e3e1;
+}
+.table-sgr td { vertical-align: middle; }
+.acciones a, .acciones button { font-size: 1.1rem; margin-right: .35rem; }
+.foto-mini { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #eee; }
+.foto-preview { width: 100%; max-width: 220px; aspect-ratio: 1; object-fit: cover; }
+
+/* ---------- Dashboard (de paneles.css) ---------- */
+.dashboard-welcome {
+    position: relative; overflow: hidden; margin: 1.75rem 0 2rem;
+    padding: clamp(1.5rem, 4vw, 2.75rem); border-radius: 1rem; color: #fff;
+    background: linear-gradient(120deg, var(--sgr-rojo-oscuro) 0%, var(--sgr-rojo) 100%);
+    box-shadow: 0 16px 38px rgba(125, 9, 21, .18);
+}
+.dashboard-welcome::after {
+    position: absolute; top: -7rem; right: -4rem; width: 20rem; height: 20rem;
+    border: 1px solid rgba(255, 255, 255, .14); border-radius: 50%;
+    box-shadow: 0 0 0 2rem rgba(255, 255, 255, .035), 0 0 0 4rem rgba(255, 255, 255, .025);
+    content: ""; pointer-events: none;
+}
+.welcome-eyebrow {
+    display: inline-block; margin-bottom: .6rem; color: #ffd5d9;
+    font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.dashboard-welcome h1 { position: relative; z-index: 1; margin: 0 0 .4rem; font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.03em; }
+.dashboard-welcome p { position: relative; z-index: 1; max-width: 40rem; margin: 0 0 1.1rem; color: rgba(255, 255, 255, .82); }
+.role-badge {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .4rem;
+    padding: .4rem .75rem; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px;
+    background: rgba(255, 255, 255, .1); font-size: .85rem; font-weight: 600;
+}
+.section-heading { margin: 2rem 0 1rem; }
+.section-heading h2 { margin: 0 0 .25rem; font-size: 1.2rem; font-weight: 700; }
+.section-heading p { margin: 0; color: var(--sgr-gris); font-size: .92rem; }
+
+.stat {
+    padding: 1.1rem 1.25rem; border: 1px solid #ece6e4; border-radius: .9rem; background: #fff; height: 100%;
+}
+.stat .label { color: var(--sgr-gris); font-size: .82rem; }
+.stat .valor { font-size: 1.9rem; font-weight: 700; line-height: 1.15; }
+.stat.alerta .valor { color: var(--sgr-rojo); }
+
+.action-card {
+    display: flex; min-height: 130px; align-items: flex-start; gap: 1rem; padding: 1.25rem;
+    border: 1px solid #ece6e4; border-radius: .9rem; color: var(--sgr-tinta); background: #fff;
+    box-shadow: 0 8px 24px rgba(40, 20, 20, .045); text-decoration: none; height: 100%;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.action-card:hover { transform: translateY(-3px); border-color: rgba(179, 13, 30, .4); box-shadow: 0 14px 32px rgba(40, 20, 20, .1); color: var(--sgr-tinta); }
+.action-card:focus-visible { outline: 3px solid rgba(179, 13, 30, .45); outline-offset: 3px; }
+.action-icon {
+    display: grid; width: 3rem; height: 3rem; flex: 0 0 3rem; place-items: center; border-radius: .8rem;
+    color: var(--sgr-rojo); background: #fdecee; font-size: 1.3rem;
+}
+.action-copy { display: flex; flex: 1; flex-direction: column; gap: .35rem; }
+.action-copy strong { font-size: 1rem; }
+.action-copy span { color: var(--sgr-gris); font-size: .88rem; line-height: 1.45; }
+.action-arrow { margin-left: auto; color: #b9aeb0; }
+.action-card:hover .action-arrow { color: var(--sgr-rojo); }
+.action-card.bloqueada { opacity: .55; pointer-events: none; background: #faf8f8; }
+
+/* ---------- Estados de atención ---------- */
+.estado { display: inline-block; padding: .25rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.estado-INGRESADA { background: #eef1f6; color: #3d4a5c; }
+.estado-EN_PROCESO { background: #fff4dc; color: #8a5a00; }
+.estado-RESUELTA { background: #e3f6ec; color: #18794e; }
+.estado-ANULADA { background: #f1f1f1; color: #777; text-decoration: line-through; }
+.prioridad-ALTA { color: var(--sgr-rojo); font-weight: 700; }
+
+.timeline { list-style: none; padding-left: 0; margin: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: .55rem; top: .3rem; bottom: .3rem; width: 2px; background: #f1e3e1; }
+.timeline li { position: relative; padding: 0 0 1.1rem 2rem; }
+.timeline li::before {
+    content: ""; position: absolute; left: .18rem; top: .3rem; width: .8rem; height: .8rem;
+    border-radius: 50%; background: #fff; border: 3px solid var(--sgr-rojo);
+}
+
+/* ---------- Login y recuperación ---------- */
+.auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.auth-foto {
+    position: relative; background: url("../images/la-serena.jpg") center / cover no-repeat;
+}
+.auth-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(125, 9, 21, .78), rgba(179, 13, 30, .35)); }
+.auth-foto .texto { position: absolute; z-index: 1; left: 3rem; bottom: 3rem; right: 3rem; color: #fff; }
+.auth-foto h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.auth-panel { display: grid; place-items: center; padding: 2rem 1.25rem; background: #fff; }
+.auth-card { width: 100%; max-width: 400px; }
+.auth-card h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; }
+
+.footer-sgr { padding: 1.25rem 0; color: var(--sgr-gris); font-size: .85rem; border-top: 1px solid #ece6e4; margin-top: 3rem; }
+
+@media (max-width: 991.98px) {
+    .auth-wrap { grid-template-columns: 1fr; }
+    .auth-foto { min-height: 180px; }
+    .auth-foto .texto { left: 1.25rem; bottom: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
