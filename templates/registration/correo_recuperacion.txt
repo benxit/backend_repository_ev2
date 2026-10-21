@@ -1,0 +1,14 @@
+{% autoescape off %}Hola {{ user.get_full_name|default:user.username }},
+
+Recibimos una solicitud para restablecer la contraseña de tu cuenta en el Sistema de Gestión de Resultados (SGR) de la Municipalidad de La Serena.
+
+Para crear una nueva contraseña, abre este enlace (vence en 1 hora y sirve una sola vez):
+
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+Tu usuario es: {{ user.get_username }}
+
+Si no fuiste tú, ignora este correo: tu contraseña no cambiará.
+
+SGR La Serena
+{% endautoescape %}
