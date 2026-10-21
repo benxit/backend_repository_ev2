@@ -184,3 +184,33 @@ sudo systemctl restart sgr
 | Se ve la página de bienvenida de Nginx | Paso del `sed` de *duplicate default server* |
 | No abre la página | Regla HTTP 80 en el grupo de seguridad; usar `http://` (no `https://`) |
 | La IP cambió | En AWS Academy la IP cambia al reiniciar el lab: actualiza `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` y `sudo systemctl restart sgr` |
+
+## 8. phpMyAdmin en la EC2 (para mostrar la base de datos en la nube)
+
+Se instala PHP 8.3 + phpMyAdmin 5.2 (descargado del sitio oficial y verificado con SHA-256) y se publica en
+`http://IP_PUBLICA/phpmyadmin/` a traves del mismo Nginx. Medidas de seguridad:
+
+- Se ingresa con un usuario de MariaDB **solo de lectura** (`GRANT SELECT, SHOW VIEW ON sgr_templates.*`).
+- `AllowRoot = false` y `AllowNoPassword = false` en `config.inc.php`; se elimina la carpeta `setup/`.
+- Las carpetas internas (`libraries`, `vendor`, `tmp`, ...) responden 403.
+- El puerto 3306 sigue cerrado: phpMyAdmin se conecta a MariaDB por `127.0.0.1` dentro de la EC2.
+
+```bash
+sudo dnf install -y php8.3-fpm php8.3-mysqlnd php8.3-mbstring php8.3-xml php8.3-zip php8.3-gd php8.3-intl php8.3-sodium
+curl -fsSLO https://www.phpmyadmin.net/downloads/phpMyAdmin-latest-all-languages.tar.gz
+sudo mysql -e "CREATE USER 'revision'@'localhost' IDENTIFIED BY 'CLAVE'; GRANT SELECT, SHOW VIEW ON sgr_templates.* TO 'revision'@'localhost';"
+```
+Bloque de Nginx (en `/etc/nginx/conf.d/sgr.conf`, antes de `location /`):
+```nginx
+location = /phpmyadmin { return 301 /phpmyadmin/; }
+location ^~ /phpmyadmin/ {
+    root /usr/share/;
+    index index.php;
+    location ~ ^/phpmyadmin/(libraries|templates|vendor|sql|tmp|setup)/ { deny all; }
+    location ~ \.php$ {
+        fastcgi_pass php-fpm;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+}
+```
