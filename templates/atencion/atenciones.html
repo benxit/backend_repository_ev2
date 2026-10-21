@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block titulo %}Atenciones{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-chat-square-text text-sgr"></i> {% if perms.atencionApp.ver_todas_atencion %}Atenciones Ciudadanas{% else %}Mis Atenciones{% endif %}</h1>
+        <p>{% if perms.atencionApp.ver_todas_atencion %}Todas las solicitudes de vecinos registradas en las delegaciones.{% else %}Solicitudes que tú registraste.{% endif %}</p>
+    </div>
+    {% if perms.atencionApp.add_atencion %}
+    <a href="{% url 'atencion_add' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Registrar Atención</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card card-sgr p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label small mb-1" for="{{ filtro.q.id_for_label }}">Buscar</label>{{ filtro.q }}</div>
+        <div class="col-md-2"><label class="form-label small mb-1" for="{{ filtro.estado.id_for_label }}">Estado</label>{{ filtro.estado }}</div>
+        <div class="col-md-3"><label class="form-label small mb-1" for="{{ filtro.delegacion.id_for_label }}">Delegación</label>{{ filtro.delegacion }}</div>
+        <div class="col-md-3"><label class="form-label small mb-1" for="{{ filtro.servicio.id_for_label }}">Servicio</label>{{ filtro.servicio }}</div>
+        <div class="col-md-3"><label class="form-label small mb-1" for="{{ filtro.desde.id_for_label }}">Desde</label>{{ filtro.desde }}</div>
+        <div class="col-md-3"><label class="form-label small mb-1" for="{{ filtro.hasta.id_for_label }}">Hasta</label>{{ filtro.hasta }}</div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-sm btn-dark flex-fill"><i class="bi bi-search"></i> Buscar</button>
+            <a href="{% url 'atenciones' %}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+        </div>
+    </div>
+    {% for campo in filtro %}{% for e in campo.errors %}<div class="text-danger small mt-1">{{ campo.label }}: {{ e }}</div>{% endfor %}{% endfor %}
+</form>
+
+<div class="card card-sgr">
+    <div class="table-responsive">
+        <table class="table table-hover table-sgr mb-0">
+            <thead><tr><th>Folio</th><th>Fecha</th><th>Vecino</th><th>Servicio</th><th>Delegación</th><th>Responsable</th><th>Compromiso</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+                {% for a in atenciones %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'detalle_atencion' a.id %}">{{ a.folio }}</a></td>
+                    <td class="small">{{ a.fecha|date:'d-m-Y' }}</td>
+                    <td>{{ a.vecino_nombre }}<div class="small text-muted font-monospace">{{ a.vecino_run }}</div></td>
+                    <td class="small">{{ a.servicio.nombre }}<div class="prioridad-{{ a.prioridad }} small">Prioridad {{ a.get_prioridad_display|lower }}</div></td>
+                    <td class="small">{{ a.delegacion }}</td>
+                    <td class="small">{{ a.funcionario }}</td>
+                    <td class="small {% if a.vencida %}text-danger fw-semibold{% endif %}">
+                        {{ a.fecha_compromiso|date:'d-m-Y' }}{% if a.vencida %}<div><i class="bi bi-exclamation-triangle"></i> Vencida</div>{% endif %}
+                    </td>
+                    <td><span class="estado estado-{{ a.estado }}">{{ a.get_estado_display }}</span></td>
+                    <td class="acciones">
+                        <a href="{% url 'detalle_atencion' a.id %}" class="text-primary" title="Ver detalle"><i class="bi bi-eye"></i></a>
+                        {% if perms.atencionApp.change_atencion and a.estado == 'INGRESADA' %}<a href="{% url 'modificar_atencion' a.id %}" class="text-warning" title="Modificar"><i class="bi bi-pencil-square"></i></a>{% endif %}
+                        {% if perms.atencionApp.delete_atencion %}<a href="{% url 'eliminar_atencion' a.id %}" class="text-danger" title="Eliminar"><i class="bi bi-trash-fill"></i></a>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No se encontraron atenciones con esos filtros.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-muted mt-2 mb-0">Total: {{ atenciones.paginator.count }} atenci{{ atenciones.paginator.count|pluralize:"ón,ones" }}</p>
+{% include '_paginacion.html' with pagina=atenciones %}
+{% endblock %}

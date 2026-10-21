@@ -1,0 +1,21 @@
+{# Lista breve de atenciones para los dashboards #}
+{% if lista %}
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+        <thead><tr class="small text-muted"><th>Folio</th><th>Vecino</th><th>Servicio</th><th>Compromiso</th><th>Estado</th></tr></thead>
+        <tbody>
+            {% for a in lista %}
+            <tr>
+                <td><a href="{% url 'detalle_atencion' a.id %}" class="fw-semibold">{{ a.folio }}</a></td>
+                <td>{{ a.vecino_nombre }}</td>
+                <td class="small">{{ a.servicio.nombre }}</td>
+                <td class="small {% if a.vencida %}text-danger fw-semibold{% endif %}">{{ a.fecha_compromiso|date:'d-m-Y' }}</td>
+                <td><span class="estado estado-{{ a.estado }}">{{ a.get_estado_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted small mb-0">{{ vacio|default:'Sin atenciones registradas.' }}</p>
+{% endif %}

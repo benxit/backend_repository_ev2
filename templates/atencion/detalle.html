@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block titulo %}Atención {{ atencion.folio }}{% endblock %}
+{% block principal %}
+<div class="page-head">
+    <div>
+        <h1>Atención {{ atencion.folio }} <span class="estado estado-{{ atencion.estado }} align-middle fs-6">{{ atencion.get_estado_display }}</span></h1>
+        <p>Registrada el {{ atencion.creado|date:'d-m-Y H:i' }} por {{ atencion.registrado_por.get_full_name|default:atencion.registrado_por.username|default:'usuario eliminado' }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'atenciones' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+        {% if perms.atencionApp.change_atencion and atencion.estado == 'INGRESADA' %}
+        <a href="{% url 'modificar_atencion' atencion.id %}" class="btn btn-warning"><i class="bi bi-pencil-square"></i> Modificar</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card card-sgr h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-bold text-sgr mb-3">Solicitud</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Vecino</dt><dd class="col-sm-8">{{ atencion.vecino_nombre }} <span class="text-muted font-monospace small">({{ atencion.vecino_run }})</span></dd>
+                    <dt class="col-sm-4">Contacto</dt><dd class="col-sm-8">{{ atencion.vecino_telefono|default:'-' }}{% if atencion.vecino_email %} · {{ atencion.vecino_email }}{% endif %}</dd>
+                    <dt class="col-sm-4">Servicio</dt><dd class="col-sm-8">{{ atencion.servicio }}</dd>
+                    <dt class="col-sm-4">Delegación</dt><dd class="col-sm-8">{{ atencion.delegacion }}</dd>
+                    <dt class="col-sm-4">Responsable</dt><dd class="col-sm-8">{{ atencion.funcionario }} <span class="text-muted small">({{ atencion.funcionario.cargo }})</span></dd>
+                    <dt class="col-sm-4">Prioridad</dt><dd class="col-sm-8 prioridad-{{ atencion.prioridad }}">{{ atencion.get_prioridad_display }}</dd>
+                    <dt class="col-sm-4">Fecha atención</dt><dd class="col-sm-8">{{ atencion.fecha|date:'d-m-Y' }}</dd>
+                    <dt class="col-sm-4">Fecha comprometida</dt>
+                    <dd class="col-sm-8 {% if atencion.vencida %}text-danger fw-semibold{% endif %}">
+                        {{ atencion.fecha_compromiso|date:'d-m-Y' }} <span class="text-muted small">({{ atencion.servicio.plazo_dias }} días de plazo)</span>
+                        {% if atencion.vencida %}<i class="bi bi-exclamation-triangle"></i> Vencida{% endif %}
+                    </dd>
+                    <dt class="col-sm-4">Descripción</dt><dd class="col-sm-8" style="white-space:pre-line">{{ atencion.descripcion }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        {% if form %}
+        <div class="card card-sgr mb-3">
+            <div class="card-body">
+                <h2 class="h6 fw-bold text-sgr mb-3"><i class="bi bi-arrow-repeat"></i> Cambiar estado</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include '_campo.html' with campo=form.estado_nuevo %}
+                    {% include '_campo.html' with campo=form.observacion %}
+                    <button class="btn btn-primary w-100" type="submit">Registrar seguimiento</button>
+                </form>
+            </div>
+        </div>
+        {% elif atencion.cerrada %}
+        <div class="alert alert-light border"><i class="bi bi-lock"></i> Atención cerrada: ya no admite cambios de estado.</div>
+        {% else %}
+        <div class="alert alert-light border small"><i class="bi bi-info-circle"></i> El cambio de estado lo realiza Supervisión o Administración.</div>
+        {% endif %}
+
+        <div class="card card-sgr">
+            <div class="card-body">
+                <h2 class="h6 fw-bold text-sgr mb-3"><i class="bi bi-clock-history"></i> Historial de seguimiento</h2>
+                <ul class="timeline">
+                    {% for s in seguimientos %}
+                    <li>
+                        <div class="small text-muted">{{ s.fecha|date:'d-m-Y H:i' }} · {{ s.usuario.get_full_name|default:s.usuario.username|default:'—' }}</div>
+                        <div>{% if s.estado_anterior %}<span class="estado estado-{{ s.estado_anterior }}">{{ s.get_estado_anterior_display }}</span> <i class="bi bi-arrow-right"></i> {% endif %}<span class="estado estado-{{ s.estado_nuevo }}">{{ s.get_estado_nuevo_display }}</span></div>
+                        <div class="small mt-1">{{ s.observacion }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
