@@ -214,3 +214,53 @@ location ^~ /phpmyadmin/ {
     }
 }
 ```
+
+## 9. API RESTful, JWT y Swagger en la EC2 (Evaluación 4)
+
+La API vive en el mismo proyecto y la sirve el mismo Gunicorn/Nginx: no hace falta otro servicio ni otro puerto.
+
+**a) Actualizar el código y las dependencias** (igual que el paso 7):
+```bash
+cd ~/SGR_Templates && git pull
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+**b) Revisar el `.env`** (`nano .env`). Con `DEBUG=False` el `SECRET_KEY` **no puede** ser el de ejemplo
+(si lo es, Django no arranca: es una medida de seguridad porque esa clave firma los tokens JWT). Agrega además:
+```
+NUM_PROXIES=1
+JWT_ACCESS_MINUTOS=30
+JWT_REFRESH_DIAS=1
+```
+`NUM_PROXIES=1` hace que el límite de intentos use la IP real del cliente (Nginx reenvía `X-Forwarded-For`).
+Si no pones HTTPS, deja `HTTPS=False` (o sin definir).
+
+**c) Migraciones (crean las tablas de la lista negra de tokens), estáticos y reinicio:**
+```bash
+python manage.py migrate
+python manage.py cargar_datos          # solo si aún no tienes los usuarios demo
+python manage.py collectstatic --noinput
+sudo systemctl restart sgr
+```
+
+**d) Verificar desde la propia EC2 y desde tu PC:**
+```bash
+curl -s http://127.0.0.1/api/                                   # índice JSON de la API
+curl -s -X POST http://127.0.0.1/api/token/ -H "Content-Type: application/json" \
+     -d '{"username":"admin","password":"LaSerena2026"}'        # access + refresh
+```
+En el navegador: `http://IP_PUBLICA/api/swagger/` → **POST /api/token/** → copiar `access` → **Authorize** → probar los endpoints.
+Guía completa de uso y capturas sugeridas: `docs/API.md` y `docs/INFORME_TECNICO_EVA4.md`.
+
+> Swagger UI y ReDoc cargan sus archivos (JS/CSS) desde `cdn.jsdelivr.net`: la EC2 no necesita salida especial, pero
+> el **navegador** desde el que lo abres debe tener internet.
+
+| Síntoma | Solución |
+|---|---|
+| Al iniciar: `ImproperlyConfigured: Con DEBUG=False debes definir ... SECRET_KEY` | Pon un `SECRET_KEY` propio y largo en el `.env` (paso 4) y `sudo systemctl restart sgr` |
+| `/api/swagger/` abre en blanco | El navegador no pudo cargar `cdn.jsdelivr.net` (sin internet o bloqueado) |
+| `429 Too Many Requests` al pedir el token | Superaste 10 intentos por minuto; espera un minuto |
+| `401` con un token recién obtenido | Escribiste `Bearer` dos veces en Swagger (pega solo el valor de `access`) o el token venció (30 min): renueva con `/api/token/refresh/` |
+| `no such table: token_blacklist_...` / error 500 al renovar | Falta `python manage.py migrate` |
+| `Bad Request (400)` en la API | Falta la IP en `ALLOWED_HOSTS` |

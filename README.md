@@ -86,6 +86,36 @@ Para probar la recuperación de contraseña con un correo real, entra como `admi
 Ver [`docs/DESPLIEGUE_AMAZON_LINUX.md`](docs/DESPLIEGUE_AMAZON_LINUX.md) (Amazon Linux 2023, el usado en el proyecto) o [`docs/DESPLIEGUE_EC2.md`](docs/DESPLIEGUE_EC2.md) (Ubuntu). **Importante:** en EC2 la base de datos debe ser un MySQL
 instalado en la misma EC2 (phpMyAdmin/WAMP de tu PC no es accesible desde la nube).
 
+## API RESTful (Evaluación Sumativa 4)
+
+La misma aplicación expone ahora sus mantenedores y la transacción como **API RESTful en JSON**, con **Django REST
+Framework**, autenticación **JWT** (SimpleJWT) y documentación **Swagger/OpenAPI**. La aplicación web de la
+Evaluación 3 sigue funcionando igual; web y API comparten modelos, validaciones, perfiles y permisos.
+
+| | |
+|---|---|
+| Swagger UI | `/api/swagger/` (botón **Authorize** para pegar el token) |
+| ReDoc / esquema | `/api/redoc/` · `/api/schema/` |
+| Obtener / renovar token | `POST /api/token/` · `POST /api/token/refresh/` (también `/verify/` y `/revoke/`) |
+| Recursos | `/api/delegaciones/` · `/api/cargos/` · `/api/servicios/` · `/api/funcionarios/` · `/api/atenciones/` |
+| Operaciones | `GET` (lista y detalle) · `POST` · `PUT`/`PATCH` · `DELETE`, con códigos HTTP y errores en JSON |
+| Datos sensibles | El **Administrador** recibe todos los campos; **Supervisor** y **Administrativo** reciben solo los públicos (sin RUN, correos ni teléfonos) |
+
+Prueba rápida (después de `migrate` y `cargar_datos`):
+
+```powershell
+python manage.py migrate
+python manage.py cargar_datos
+python manage.py runserver
+```
+Abre <http://127.0.0.1:8000/api/swagger/>, ejecuta `POST /api/token/` con `admin` / `LaSerena2026`, copia el `access`,
+pulsa **Authorize** y prueba los endpoints. Guía completa en [`docs/API.md`](docs/API.md); informe de la evaluación en
+[`docs/INFORME_TECNICO_EVA4.md`](docs/INFORME_TECNICO_EVA4.md); despliegue en EC2 en la sección 9 de
+[`docs/DESPLIEGUE_AMAZON_LINUX.md`](docs/DESPLIEGUE_AMAZON_LINUX.md).
+
+Con `DEBUG=False` el `SECRET_KEY` del `.env` debe ser propio (firma los tokens): Django no arranca con la clave de ejemplo.
+Pruebas: `python manage.py test` ejecuta 100 (42 de la web + 58 de la API).
+
 ## Estructura
 
 ```
@@ -97,10 +127,11 @@ SGR_Templates/
 │   └── management/commands/  crear_roles, cargar_datos
 ├── organizacionApp/   mantenedores: Delegación, Cargo, Servicio, Funcionario
 ├── atencionApp/       transacción: Atención + Seguimiento
+├── api/               API RESTful (Eva 4): serializers, vistas, JWT, permisos, errores, Swagger y pruebas
 ├── templates/         base.html, login, registration/, usuarios/, organizacion/, atencion/
 ├── static/            Bootstrap 5, css/sgr.css, imágenes
 ├── media/             fotos de funcionarios
-└── docs/              crear_bd.sql, DESPLIEGUE_EC2.md, DOCUMENTO_TECNICO.md
+└── docs/              crear_bd.sql, DESPLIEGUE_EC2.md, DOCUMENTO_TECNICO.md, API.md, INFORME_TECNICO_EVA4.md
 ```
 
 ## Pruebas
